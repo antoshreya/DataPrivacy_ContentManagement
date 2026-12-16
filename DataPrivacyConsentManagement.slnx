@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../DataPrivacyConsentManagement.Tests/DataPrivacyConsentManagement.Tests.csproj" />
+  <Project Path="DataPrivacyConsentManagement.csproj" />
+</Solution>
