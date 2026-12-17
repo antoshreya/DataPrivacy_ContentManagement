@@ -1,4 +1,4 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
 using DataPrivacyConsentManagement.Exception;
@@ -32,6 +32,25 @@ namespace DataPrivacyConsentManagement.Service
                 throw new BusinessRuleViolationException(
                     "Retention period must be greater than zero.");
             }
+
+            string normalizedName = policy.PolicyName.Trim();
+
+            List<RetentionPolicy> existingPolicies =
+                _retentionPolicyDao.GetAllPolicies();
+
+            foreach (RetentionPolicy existingPolicy in existingPolicies)
+            {
+                if (string.Equals(
+                    existingPolicy.PolicyName.Trim(),
+                    normalizedName,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new BusinessRuleViolationException(
+                        "A retention policy with this name already exists.");
+                }
+            }
+
+            policy.PolicyName = normalizedName;
 
             return _retentionPolicyDao.AddRetentionPolicy(policy);
         }

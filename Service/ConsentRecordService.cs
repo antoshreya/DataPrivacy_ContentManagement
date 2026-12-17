@@ -1,4 +1,5 @@
-﻿
+
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
 using DataPrivacyConsentManagement.Exception;
@@ -9,13 +10,16 @@ namespace DataPrivacyConsentManagement.Service
     {
         private readonly IConsentRecordDao _consentRecordDao;
         private readonly IProcessingPurposeDao _processingPurposeDao;
+        private readonly IDataPrincipalDao _dataPrincipalDao;
 
         public ConsentRecordService(
             IConsentRecordDao consentRecordDao,
-            IProcessingPurposeDao processingPurposeDao)
+            IProcessingPurposeDao processingPurposeDao,
+            IDataPrincipalDao dataPrincipalDao)
         {
             _consentRecordDao = consentRecordDao;
             _processingPurposeDao = processingPurposeDao;
+            _dataPrincipalDao = dataPrincipalDao;
         }
 
         public int GiveConsent(ConsentRecord consent)
@@ -29,6 +33,15 @@ namespace DataPrivacyConsentManagement.Service
             {
                 throw new ArgumentException(
                     "Customer ID must be greater than zero.");
+            }
+
+            DataPrincipal? principal =
+                _dataPrincipalDao.GetPrincipalById(consent.PrincipalID);
+
+            if (principal == null)
+            {
+                throw new PrincipalNotFoundException(
+                    "Data Principal was not found.");
             }
 
             if (consent.PurposeID <= 0)
@@ -52,16 +65,29 @@ namespace DataPrivacyConsentManagement.Service
                     "Cannot give consent for an inactive processing purpose.");
             }
 
+            List<ConsentRecord> existingConsents =
+                _consentRecordDao.GetConsentsByPrincipalId(consent.PrincipalID);
+
+            foreach (ConsentRecord existingConsent in existingConsents)
+            {
+                bool isNotExpired = !existingConsent.ExpiresAt.HasValue ||
+                                    existingConsent.ExpiresAt.Value > DateTime.Now;
+
+                if (existingConsent.PurposeID == consent.PurposeID &&
+                    existingConsent.ConsentStatus == "Active" &&
+                    isNotExpired)
+                {
+                    throw new BusinessRuleViolationException(
+                        "An active consent already exists for this principal and purpose.");
+                }
+            }
+
             consent.ConsentStatus = "Active";
             consent.GivenAt = DateTime.Now;
             consent.WithdrawnAt = null;
-
-            if (consent.ExpiresAt.HasValue &&
-                consent.ExpiresAt.Value <= DateTime.Now)
-            {
-                throw new BusinessRuleViolationException(
-                    "Consent expiry date must be in the future.");
-            }
+            consent.ExpiresAt = consent.GivenAt.AddDays(365);
+            Console.WriteLine($"DEBUG - GivenAt: {consent.GivenAt}");
+            Console.WriteLine($"DEBUG - ExpiresAt: {consent.ExpiresAt}");
 
             return _consentRecordDao.AddConsent(consent);
         }
@@ -109,6 +135,13 @@ namespace DataPrivacyConsentManagement.Service
             {
                 throw new BusinessRuleViolationException(
                     "Only active consent can be withdrawn.");
+            }
+
+            if (consent.ExpiresAt.HasValue &&
+                consent.ExpiresAt.Value <= DateTime.Now)
+            {
+                throw new BusinessRuleViolationException(
+                    "Cannot withdraw an expired consent.");
             }
 
             bool updated = _consentRecordDao.WithdrawConsent(

@@ -1,4 +1,4 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
 using DataPrivacyConsentManagement.Exception;
@@ -10,15 +10,18 @@ namespace DataPrivacyConsentManagement.Service
         private readonly IRightsRequestDao _rightsRequestDao;
         private readonly IPersonalDataRecordDao _personalDataRecordDao;
         private readonly IRetentionPolicyDao _retentionPolicyDao;
+        private readonly IDataPrincipalDao _dataPrincipalDao;
 
         public RightsRequestService(
             IRightsRequestDao rightsRequestDao,
             IPersonalDataRecordDao personalDataRecordDao,
-            IRetentionPolicyDao retentionPolicyDao)
+            IRetentionPolicyDao retentionPolicyDao,
+            IDataPrincipalDao dataPrincipalDao)
         {
             _rightsRequestDao = rightsRequestDao;
             _personalDataRecordDao = personalDataRecordDao;
             _retentionPolicyDao = retentionPolicyDao;
+            _dataPrincipalDao = dataPrincipalDao;
         }
 
         public int SubmitRequest(int principalID, string requestType)
@@ -27,6 +30,15 @@ namespace DataPrivacyConsentManagement.Service
             {
                 throw new ArgumentException(
                     "Customer ID must be greater than zero.");
+            }
+
+            DataPrincipal? principal =
+                _dataPrincipalDao.GetPrincipalById(principalID);
+
+            if (principal == null)
+            {
+                throw new PrincipalNotFoundException(
+                    "Data Principal was not found.");
             }
 
             if (requestType != "Access" && requestType != "Erasure")
@@ -78,10 +90,24 @@ namespace DataPrivacyConsentManagement.Service
 
         public void UpdateRequestStatus(int requestID, string requestStatus)
         {
+            UpdateRequestStatus(requestID, requestStatus, null);
+        }
+
+        public void UpdateRequestStatus(
+            int requestID,
+            string requestStatus,
+            string? rejectionReason)
+        {
             if (requestID <= 0)
             {
                 throw new ArgumentException(
                     "Request ID must be greater than zero.");
+            }
+
+            if (string.IsNullOrWhiteSpace(requestStatus))
+            {
+                throw new BusinessRuleViolationException(
+                    "Invalid request status.");
             }
 
             string[] allowedStatuses =
@@ -93,7 +119,22 @@ namespace DataPrivacyConsentManagement.Service
                 "Escalated"
             };
 
-            if (!allowedStatuses.Contains(requestStatus))
+            string trimmedStatus = requestStatus.Trim();
+            string? canonicalStatus = null;
+
+            foreach (string allowedStatus in allowedStatuses)
+            {
+                if (string.Equals(
+                    allowedStatus,
+                    trimmedStatus,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    canonicalStatus = allowedStatus;
+                    break;
+                }
+            }
+
+            if (canonicalStatus == null)
             {
                 throw new BusinessRuleViolationException(
                     "Invalid request status.");
@@ -108,18 +149,38 @@ namespace DataPrivacyConsentManagement.Service
                     "Rights request was not found.");
             }
 
+            if (request.RequestStatus == "Completed" ||
+                request.RequestStatus == "Rejected")
+            {
+                throw new BusinessRuleViolationException(
+                    "Completed or Rejected rights requests cannot be modified.");
+            }
+
+            string? normalizedRejectionReason = null;
+
+            if (canonicalStatus == "Rejected")
+            {
+                if (string.IsNullOrWhiteSpace(rejectionReason))
+                {
+                    throw new BusinessRuleViolationException(
+                        "Rejection reason is required when rejecting a rights request.");
+                }
+
+                normalizedRejectionReason = rejectionReason.Trim();
+            }
+
             DateTime? completedAt = null;
 
-            if (requestStatus == "Completed")
+            if (canonicalStatus == "Completed")
             {
                 completedAt = DateTime.Now;
             }
 
             bool updated = _rightsRequestDao.UpdateRequestStatus(
                 requestID,
-                requestStatus,
+                canonicalStatus,
                 completedAt,
-                null
+                normalizedRejectionReason
             );
 
             if (!updated)
@@ -174,10 +235,11 @@ namespace DataPrivacyConsentManagement.Service
             }
 
             if (request.RequestStatus != "Received" &&
-                request.RequestStatus != "InProgress")
+                request.RequestStatus != "InProgress" &&
+                request.RequestStatus != "Escalated")
             {
                 throw new BusinessRuleViolationException(
-                    "Only Received or InProgress requests can be processed.");
+                    "Only Received, InProgress, or Escalated requests can be processed.");
             }
 
             List<PersonalDataRecord> records =

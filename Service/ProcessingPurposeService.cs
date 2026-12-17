@@ -1,6 +1,7 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
+using DataPrivacyConsentManagement.Exception;
 
 namespace DataPrivacyConsentManagement.Service
 {
@@ -26,6 +27,25 @@ namespace DataPrivacyConsentManagement.Service
                 throw new ArgumentException(
                     "Processing purpose name is required.");
             }
+
+            string normalizedName = purpose.PurposeName.Trim();
+
+            List<ProcessingPurpose> existingPurposes =
+                _processingPurposeDao.GetAllPurposes();
+
+            foreach (ProcessingPurpose existingPurpose in existingPurposes)
+            {
+                if (string.Equals(
+                    existingPurpose.PurposeName.Trim(),
+                    normalizedName,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new BusinessRuleViolationException(
+                        "A processing purpose with this name already exists.");
+                }
+            }
+
+            purpose.PurposeName = normalizedName;
 
             return _processingPurposeDao.AddPurpose(purpose);
         }

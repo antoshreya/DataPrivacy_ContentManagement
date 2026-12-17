@@ -115,7 +115,7 @@ namespace DataPrivacyConsentManagement.Dao
                 SELECT RequestID, PrincipalID, RequestType, RequestStatus,
                        RequestedAt, DueDate, CompletedAt, RejectionReason
                 FROM RightsRequest
-                ORDER BY RequestedAt DESC";
+                ORDER BY RequestId DESC";
 
             using SqlCommand command = new SqlCommand(query, connection);
 

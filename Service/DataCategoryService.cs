@@ -1,6 +1,7 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
+using DataPrivacyConsentManagement.Exception;
 
 namespace DataPrivacyConsentManagement.Service
 {
@@ -24,6 +25,25 @@ namespace DataPrivacyConsentManagement.Service
             {
                 throw new ArgumentException("Category name is required.");
             }
+
+            string normalizedName = category.CategoryName.Trim();
+
+            List<DataCategory> existingCategories =
+                _dataCategoryDao.GetAllCategories();
+
+            foreach (DataCategory existingCategory in existingCategories)
+            {
+                if (string.Equals(
+                    existingCategory.CategoryName.Trim(),
+                    normalizedName,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new BusinessRuleViolationException(
+                        "A data category with this name already exists.");
+                }
+            }
+
+            category.CategoryName = normalizedName;
 
             return _dataCategoryDao.AddCategory(category);
         }

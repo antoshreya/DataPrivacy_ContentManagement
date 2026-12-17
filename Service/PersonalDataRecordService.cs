@@ -1,4 +1,4 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Entity;
 using DataPrivacyConsentManagement.Exception;
@@ -9,13 +9,19 @@ namespace DataPrivacyConsentManagement.Service
     {
         private readonly IPersonalDataRecordDao _personalDataRecordDao;
         private readonly IRetentionPolicyDao _retentionPolicyDao;
+        private readonly IDataPrincipalDao _dataPrincipalDao;
+        private readonly IDataCategoryDao _dataCategoryDao;
 
         public PersonalDataRecordService(
             IPersonalDataRecordDao personalDataRecordDao,
-            IRetentionPolicyDao retentionPolicyDao)
+            IRetentionPolicyDao retentionPolicyDao,
+            IDataPrincipalDao dataPrincipalDao,
+            IDataCategoryDao dataCategoryDao)
         {
             _personalDataRecordDao = personalDataRecordDao;
             _retentionPolicyDao = retentionPolicyDao;
+            _dataPrincipalDao = dataPrincipalDao;
+            _dataCategoryDao = dataCategoryDao;
         }
 
         public int AddPersonalDataRecord(PersonalDataRecord record)
@@ -31,10 +37,28 @@ namespace DataPrivacyConsentManagement.Service
                     "Customer ID must be greater than zero.");
             }
 
+            DataPrincipal? principal =
+                _dataPrincipalDao.GetPrincipalById(record.PrincipalID);
+
+            if (principal == null)
+            {
+                throw new PrincipalNotFoundException(
+                    "Data Principal was not found.");
+            }
+
             if (record.CategoryID <= 0)
             {
                 throw new ArgumentException(
                     "Category ID must be greater than zero.");
+            }
+
+            DataCategory? category =
+                _dataCategoryDao.GetCategoryById(record.CategoryID);
+
+            if (category == null)
+            {
+                throw new BusinessRuleViolationException(
+                    "Data Category was not found.");
             }
 
             if (record.PolicyID <= 0)

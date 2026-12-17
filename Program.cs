@@ -1,4 +1,4 @@
-﻿
+
 using DataPrivacyConsentManagement.Dao;
 using DataPrivacyConsentManagement.Service;
 using DataPrivacyConsentManagement.Main;
@@ -47,18 +47,23 @@ namespace DataPrivacyConsentManagement
                     new DataCategoryService(categoryDao);
 
                 IPurposeDataCategoryService mappingService =
-                    new PurposeDataCategoryService(mappingDao);
+                    new PurposeDataCategoryService(
+                        mappingDao,
+                        purposeDao,
+                        categoryDao);
 
                 IConsentRecordService consentService =
                     new ConsentRecordService(
                         consentDao,
-                        purposeDao);
+                        purposeDao,
+                        principalDao);
 
                 IRightsRequestService rightsRequestService =
                     new RightsRequestService(
                         rightsRequestDao,
                         personalDataRecordDao,
-                        retentionPolicyDao);
+                        retentionPolicyDao,
+                        principalDao);
 
                 IRetentionPolicyService retentionPolicyService =
                     new RetentionPolicyService(retentionPolicyDao);
@@ -66,18 +71,28 @@ namespace DataPrivacyConsentManagement
                 IPersonalDataRecordService personalDataRecordService =
                     new PersonalDataRecordService(
                         personalDataRecordDao,
-                        retentionPolicyDao);
+                        retentionPolicyDao,
+                        principalDao,
+                        categoryDao);
 
                 // Create Main Menu
-                MainMenu mainMenu = new MainMenu(principalService);
+                MainMenu mainMenu = new MainMenu(
+                    principalService,
+                    purposeService,
+                    categoryService,
+                    mappingService,
+                    consentService,
+                    rightsRequestService,
+                    retentionPolicyService,
+                    personalDataRecordService);
 
                 // Start application
                 mainMenu.ShowMenu();
             }
-            catch (System.Exception ex)
+            catch (System.Exception)
             {
-                Console.WriteLine("Application error!");
-                Console.WriteLine(ex.Message);
+                Console.WriteLine(
+                    "Application could not start because of a configuration or system error. Please check the application settings.");
             }
         }
     }

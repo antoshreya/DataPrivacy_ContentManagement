@@ -1,4 +1,4 @@
-﻿
+
 using DataPrivacyConsentManagement.Entity;
 
 namespace DataPrivacyConsentManagement.Service
@@ -14,6 +14,11 @@ namespace DataPrivacyConsentManagement.Service
         List<RightsRequest> GetAllRequests();
 
         void UpdateRequestStatus(int requestID, string requestStatus);
+
+        void UpdateRequestStatus(
+            int requestID,
+            string requestStatus,
+            string? rejectionReason);
 
         void ProcessOverdueRequests();
 
