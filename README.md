@@ -358,7 +358,8 @@ dotnet build
 ```powershell
 dotnet run
 ```
-
+![Output 1](screenshots/output1.png)
+![Output 2](screenshots/output_2.png)
 ---
 
 ## How to Run Unit Tests
@@ -424,21 +425,6 @@ In `MainMenu.DisplayError()`, `DataPrivacyException` and `ArgumentException` dis
 
 ---
 
-
-## Screenshots
-
-No screenshot image files are currently stored in this repository. Once captured, place PNG/JPG screenshots inside a `docs/screenshots/` folder and link them below:
-
-- **Main Menu:** `<!-- ![Main Menu](docs/screenshots/main-menu.png) -->` *(Placeholder — capture main menu screen)*
-- **Data Principal Management:** `<!-- ![Data Principal Management](docs/screenshots/data-principal.png) -->` *(Placeholder)*
-- **Consent Management:** `<!-- ![Consent Management](docs/screenshots/consent-management.png) -->` *(Placeholder)*
-- **Processing Permission Check:** `<!-- ![Processing Permission Check](docs/screenshots/processing-permission.png) -->` *(Placeholder)*
-- **Rights Request Management:** `<!-- ![Rights Request Management](docs/screenshots/rights-request.png) -->` *(Placeholder)*
-- **Retention Policy Management:** `<!-- ![Retention Policy Management](docs/screenshots/retention-policy.png) -->` *(Placeholder)*
-- **Personal Data Record Management:** `<!-- ![Personal Data Record Management](docs/screenshots/personal-data-record.png) -->` *(Placeholder)*
-- **Unit Test Results:** `<!-- ![Unit Test Results](docs/screenshots/unit-tests.png) -->` *(Placeholder)*
-
----
 
 
 ## Conclusion
