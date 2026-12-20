@@ -36,6 +36,9 @@ namespace DataPrivacyConsentManagement
                 IPersonalDataRecordDao personalDataRecordDao =
                     new PersonalDataRecordDao();
 
+                IReportDao reportDao =
+                    new ReportDao();
+
                 // Create Service objects
                 IDataPrincipalService principalService =
                     new DataPrincipalService(principalDao);
@@ -75,6 +78,9 @@ namespace DataPrivacyConsentManagement
                         principalDao,
                         categoryDao);
 
+                IReportService reportService =
+                    new ReportService(reportDao);
+
                 // Create Main Menu
                 MainMenu mainMenu = new MainMenu(
                     principalService,
@@ -84,14 +90,15 @@ namespace DataPrivacyConsentManagement
                     consentService,
                     rightsRequestService,
                     retentionPolicyService,
-                    personalDataRecordService);
+                    personalDataRecordService,
+                    reportService);
 
                 // Start application
                 mainMenu.ShowMenu();
             }
             catch (System.Exception)
             {
-                Console.WriteLine(
+                DataPrivacyConsentManagement.Util.ConsoleColorUtil.WriteError(
                     "Application could not start because of a configuration or system error. Please check the application settings.");
             }
         }

@@ -2,6 +2,7 @@
 using DataPrivacyConsentManagement.Entity;
 using DataPrivacyConsentManagement.Exception;
 using DataPrivacyConsentManagement.Service;
+using DataPrivacyConsentManagement.Util;
 
 namespace DataPrivacyConsentManagement.Main
 {
@@ -15,6 +16,8 @@ namespace DataPrivacyConsentManagement.Main
         private readonly IRightsRequestService _rightsRequestService;
         private readonly IRetentionPolicyService _retentionPolicyService;
         private readonly IPersonalDataRecordService _personalDataRecordService;
+        private readonly IReportService? _reportService;
+        private readonly bool _isInteractive;
 
         public MainMenu(
             IDataPrincipalService principalService,
@@ -25,6 +28,79 @@ namespace DataPrivacyConsentManagement.Main
             IRightsRequestService rightsRequestService,
             IRetentionPolicyService retentionPolicyService,
             IPersonalDataRecordService personalDataRecordService)
+            : this(
+                principalService,
+                purposeService,
+                categoryService,
+                mappingService,
+                consentService,
+                rightsRequestService,
+                retentionPolicyService,
+                personalDataRecordService,
+                null,
+                true)
+        {
+        }
+
+        public MainMenu(
+            IDataPrincipalService principalService,
+            IProcessingPurposeService purposeService,
+            IDataCategoryService categoryService,
+            IPurposeDataCategoryService mappingService,
+            IConsentRecordService consentService,
+            IRightsRequestService rightsRequestService,
+            IRetentionPolicyService retentionPolicyService,
+            IPersonalDataRecordService personalDataRecordService,
+            bool isInteractive)
+            : this(
+                principalService,
+                purposeService,
+                categoryService,
+                mappingService,
+                consentService,
+                rightsRequestService,
+                retentionPolicyService,
+                personalDataRecordService,
+                null,
+                isInteractive)
+        {
+        }
+
+        public MainMenu(
+            IDataPrincipalService principalService,
+            IProcessingPurposeService purposeService,
+            IDataCategoryService categoryService,
+            IPurposeDataCategoryService mappingService,
+            IConsentRecordService consentService,
+            IRightsRequestService rightsRequestService,
+            IRetentionPolicyService retentionPolicyService,
+            IPersonalDataRecordService personalDataRecordService,
+            IReportService reportService)
+            : this(
+                principalService,
+                purposeService,
+                categoryService,
+                mappingService,
+                consentService,
+                rightsRequestService,
+                retentionPolicyService,
+                personalDataRecordService,
+                reportService,
+                true)
+        {
+        }
+
+        public MainMenu(
+            IDataPrincipalService principalService,
+            IProcessingPurposeService purposeService,
+            IDataCategoryService categoryService,
+            IPurposeDataCategoryService mappingService,
+            IConsentRecordService consentService,
+            IRightsRequestService rightsRequestService,
+            IRetentionPolicyService retentionPolicyService,
+            IPersonalDataRecordService personalDataRecordService,
+            IReportService? reportService,
+            bool isInteractive)
         {
             _principalService = principalService;
             _purposeService = purposeService;
@@ -34,6 +110,8 @@ namespace DataPrivacyConsentManagement.Main
             _rightsRequestService = rightsRequestService;
             _retentionPolicyService = retentionPolicyService;
             _personalDataRecordService = personalDataRecordService;
+            _reportService = reportService;
+            _isInteractive = isInteractive;
         }
 
         public void ShowMenu()
@@ -44,25 +122,32 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" DATA PRIVACY AND CONSENT MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" DATA PRIVACY AND CONSENT MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Data Principal Management");
-                Console.WriteLine("2. Processing Purpose Management");
-                Console.WriteLine("3. Data Category Management");
-                Console.WriteLine("4. Purpose and Category Mapping");
-                Console.WriteLine("5. Consent Management");
-                Console.WriteLine("6. Rights Request Management");
-                Console.WriteLine("7. Retention Policy Management");
-                Console.WriteLine("8. Personal Data Record Management");
-                Console.WriteLine("9. Exit");
+                ConsoleColorUtil.WriteInfo("1. Data Principal Management");
+                ConsoleColorUtil.WriteInfo("2. Processing Purpose Management");
+                ConsoleColorUtil.WriteInfo("3. Data Category Management");
+                ConsoleColorUtil.WriteInfo("4. Purpose and Category Mapping");
+                ConsoleColorUtil.WriteInfo("5. Consent Management");
+                ConsoleColorUtil.WriteInfo("6. Rights Request Management");
+                ConsoleColorUtil.WriteInfo("7. Retention Policy Management");
+                ConsoleColorUtil.WriteInfo("8. Personal Data Record Management");
+                ConsoleColorUtil.WriteInfo("9. Privacy Reports");
+                ConsoleColorUtil.WriteInfo("10. Exit");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -102,21 +187,25 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     case 9:
-                        Console.WriteLine("Thank you for using the application!");
+                        PrivacyReportsMenu();
+                        break;
+
+                    case 10:
+                        ConsoleColorUtil.WriteSuccess("Thank you for using the application!");
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
-                if (choice != 9)
+                if (choice != 10)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
-            } while (choice != 9);
+            } while (choice != 10);
         }
 
         private void DataPrincipalMenu()
@@ -127,20 +216,26 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" DATA PRINCIPAL MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" DATA PRINCIPAL MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Add Data Principal");
-                Console.WriteLine("2. View Principal by ID");
-                Console.WriteLine("3. View All Principals");
-                Console.WriteLine("4. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Add Data Principal");
+                ConsoleColorUtil.WriteInfo("2. View Principal by ID");
+                ConsoleColorUtil.WriteInfo("3. View All Principals");
+                ConsoleColorUtil.WriteInfo("4. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -163,13 +258,13 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 4)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -178,15 +273,15 @@ namespace DataPrivacyConsentManagement.Main
 
         private void AddPrincipal()
         {
-            Console.WriteLine("\nEnter principal details:");
+            ConsoleColorUtil.WriteHeading("\nEnter principal details:");
 
-            Console.Write("Full Name: ");
+            ConsoleColorUtil.WritePrompt("Full Name: ");
             string fullName = Console.ReadLine() ?? "";
 
-            Console.Write("Email: ");
+            ConsoleColorUtil.WritePrompt("Email: ");
             string email = Console.ReadLine() ?? "";
 
-            Console.Write("Phone Number: ");
+            ConsoleColorUtil.WritePrompt("Phone Number: ");
             string phoneNumber = Console.ReadLine() ?? "";
 
             try
@@ -200,7 +295,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 int principalID = _principalService.RegisterPrincipal(principal);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Principal registered successfully. ID: {principalID}");
             }
             catch (System.Exception ex)
@@ -220,27 +315,27 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (principals.Count == 0)
                 {
-                    Console.WriteLine("\nNo principals found.");
+                    ConsoleColorUtil.WriteWarning("\nNo principals found.");
                     return;
                 }
 
-                Console.WriteLine("\nAvailable Data Principals");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nAvailable Data Principals");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (DataPrincipal principal in principals)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         $"ID: {principal.PrincipalID} | Name: {principal.FullName}");
                 }
 
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 // Ask the user to select an ID
-                Console.Write("\nEnter Principal ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
@@ -249,16 +344,16 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (selectedPrincipal == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
-                Console.WriteLine("\nPrincipal Details");
-                Console.WriteLine("-------------------------");
-                Console.WriteLine("ID: " + selectedPrincipal.PrincipalID);
-                Console.WriteLine("Name: " + selectedPrincipal.FullName);
-                Console.WriteLine("Email: " + selectedPrincipal.Email);
-                Console.WriteLine("Phone: " + selectedPrincipal.PhoneNumber);
+                ConsoleColorUtil.WriteHeading("\nPrincipal Details");
+                ConsoleColorUtil.WriteSeparator("-------------------------");
+                ConsoleColorUtil.WriteInfo("ID: " + selectedPrincipal.PrincipalID);
+                ConsoleColorUtil.WriteInfo("Name: " + selectedPrincipal.FullName);
+                ConsoleColorUtil.WriteInfo("Email: " + selectedPrincipal.Email);
+                ConsoleColorUtil.WriteInfo("Phone: " + selectedPrincipal.PhoneNumber);
             }
             catch (System.Exception ex)
             {
@@ -276,20 +371,20 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (principals.Count == 0)
                 {
-                    Console.WriteLine("\nNo principals found.");
+                    ConsoleColorUtil.WriteWarning("\nNo principals found.");
                     return;
                 }
 
-                Console.WriteLine("\nRegistered Data Principals");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRegistered Data Principals");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (DataPrincipal principal in principals)
                 {
-                    Console.WriteLine("ID: " + principal.PrincipalID);
-                    Console.WriteLine("Name: " + principal.FullName);
-                    Console.WriteLine("Email: " + principal.Email);
-                    Console.WriteLine("Phone: " + principal.PhoneNumber);
-                    Console.WriteLine("----------------------------------------");
+                    ConsoleColorUtil.WriteInfo("ID: " + principal.PrincipalID);
+                    ConsoleColorUtil.WriteInfo("Name: " + principal.FullName);
+                    ConsoleColorUtil.WriteInfo("Email: " + principal.Email);
+                    ConsoleColorUtil.WriteInfo("Phone: " + principal.PhoneNumber);
+                    ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 }
             }
             catch (System.Exception ex)
@@ -306,20 +401,26 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" PROCESSING PURPOSE MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" PROCESSING PURPOSE MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Add Processing Purpose");
-                Console.WriteLine("2. View Processing Purpose by ID");
-                Console.WriteLine("3. View All Processing Purposes");
-                Console.WriteLine("4. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Add Processing Purpose");
+                ConsoleColorUtil.WriteInfo("2. View Processing Purpose by ID");
+                ConsoleColorUtil.WriteInfo("3. View All Processing Purposes");
+                ConsoleColorUtil.WriteInfo("4. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -342,13 +443,13 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 4)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -357,18 +458,18 @@ namespace DataPrivacyConsentManagement.Main
 
         private void AddPurpose()
         {
-            Console.WriteLine("\nEnter processing purpose details:");
+            ConsoleColorUtil.WriteHeading("\nEnter processing purpose details:");
 
-            Console.Write("Purpose Name: ");
+            ConsoleColorUtil.WritePrompt("Purpose Name: ");
             string purposeName = Console.ReadLine() ?? "";
 
-            Console.Write("Description (optional): ");
+            ConsoleColorUtil.WritePrompt("Description (optional): ");
             string? descriptionInput = Console.ReadLine();
             string? description = string.IsNullOrWhiteSpace(descriptionInput)
                 ? null
                 : descriptionInput.Trim();
 
-            Console.Write("Is Active? (Y/N, default Y): ");
+            ConsoleColorUtil.WritePrompt("Is Active? (Y/N, default Y): ");
             string activeInput = (Console.ReadLine() ?? "").Trim().ToLower();
 
             bool isActive = true;
@@ -380,7 +481,7 @@ namespace DataPrivacyConsentManagement.Main
                      activeInput != "y" &&
                      activeInput != "yes")
             {
-                Console.WriteLine("Invalid input. Please enter Y or N.");
+                ConsoleColorUtil.WriteError("Invalid input. Please enter Y or N.");
                 return;
             }
 
@@ -395,7 +496,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 int purposeID = _purposeService.AddPurpose(purpose);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Processing purpose added successfully. ID: {purposeID}");
             }
             catch (System.Exception ex)
@@ -413,11 +514,11 @@ namespace DataPrivacyConsentManagement.Main
                     return;
                 }
 
-                Console.Write("\nEnter Purpose ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Purpose ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int purposeID))
                 {
-                    Console.WriteLine("Invalid Purpose ID.");
+                    ConsoleColorUtil.WriteError("Invalid Purpose ID.");
                     return;
                 }
 
@@ -426,16 +527,16 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (selectedPurpose == null)
                 {
-                    Console.WriteLine("Processing purpose not found.");
+                    ConsoleColorUtil.WriteError("Processing purpose not found.");
                     return;
                 }
 
-                Console.WriteLine("\nProcessing Purpose Details");
-                Console.WriteLine("-------------------------");
-                Console.WriteLine("ID: " + selectedPurpose.PurposeID);
-                Console.WriteLine("Name: " + selectedPurpose.PurposeName);
-                Console.WriteLine("Description: " + (selectedPurpose.Description ?? "N/A"));
-                Console.WriteLine("Active: " + (selectedPurpose.IsActive ? "Yes" : "No"));
+                ConsoleColorUtil.WriteHeading("\nProcessing Purpose Details");
+                ConsoleColorUtil.WriteSeparator("-------------------------");
+                ConsoleColorUtil.WriteInfo("ID: " + selectedPurpose.PurposeID);
+                ConsoleColorUtil.WriteInfo("Name: " + selectedPurpose.PurposeName);
+                ConsoleColorUtil.WriteInfo("Description: " + (selectedPurpose.Description ?? "N/A"));
+                ConsoleColorUtil.WriteInfo("Active: " + (selectedPurpose.IsActive ? "Yes" : "No"));
             }
             catch (System.Exception ex)
             {
@@ -452,20 +553,20 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (purposes.Count == 0)
                 {
-                    Console.WriteLine("\nNo processing purposes found.");
+                    ConsoleColorUtil.WriteWarning("\nNo processing purposes found.");
                     return;
                 }
 
-                Console.WriteLine("\nRegistered Processing Purposes");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRegistered Processing Purposes");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (ProcessingPurpose purpose in purposes)
                 {
-                    Console.WriteLine("ID: " + purpose.PurposeID);
-                    Console.WriteLine("Name: " + purpose.PurposeName);
-                    Console.WriteLine("Description: " + (purpose.Description ?? "N/A"));
-                    Console.WriteLine("Active: " + (purpose.IsActive ? "Yes" : "No"));
-                    Console.WriteLine("----------------------------------------");
+                    ConsoleColorUtil.WriteInfo("ID: " + purpose.PurposeID);
+                    ConsoleColorUtil.WriteInfo("Name: " + purpose.PurposeName);
+                    ConsoleColorUtil.WriteInfo("Description: " + (purpose.Description ?? "N/A"));
+                    ConsoleColorUtil.WriteInfo("Active: " + (purpose.IsActive ? "Yes" : "No"));
+                    ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 }
             }
             catch (System.Exception ex)
@@ -482,20 +583,26 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" DATA CATEGORY MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" DATA CATEGORY MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Add Data Category");
-                Console.WriteLine("2. View Data Category by ID");
-                Console.WriteLine("3. View All Data Categories");
-                Console.WriteLine("4. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Add Data Category");
+                ConsoleColorUtil.WriteInfo("2. View Data Category by ID");
+                ConsoleColorUtil.WriteInfo("3. View All Data Categories");
+                ConsoleColorUtil.WriteInfo("4. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -518,13 +625,13 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 4)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -533,12 +640,12 @@ namespace DataPrivacyConsentManagement.Main
 
         private void AddCategory()
         {
-            Console.WriteLine("\nEnter data category details:");
+            ConsoleColorUtil.WriteHeading("\nEnter data category details:");
 
-            Console.Write("Category Name: ");
+            ConsoleColorUtil.WritePrompt("Category Name: ");
             string categoryName = Console.ReadLine() ?? "";
 
-            Console.Write("Description (optional): ");
+            ConsoleColorUtil.WritePrompt("Description (optional): ");
             string? descriptionInput = Console.ReadLine();
             string? description = string.IsNullOrWhiteSpace(descriptionInput)
                 ? null
@@ -554,7 +661,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 int categoryID = _categoryService.AddCategory(category);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Data category added successfully. ID: {categoryID}");
             }
             catch (System.Exception ex)
@@ -572,11 +679,11 @@ namespace DataPrivacyConsentManagement.Main
                     return;
                 }
 
-                Console.Write("\nEnter Category ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Category ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int categoryID))
                 {
-                    Console.WriteLine("Invalid Category ID.");
+                    ConsoleColorUtil.WriteError("Invalid Category ID.");
                     return;
                 }
 
@@ -585,15 +692,15 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (selectedCategory == null)
                 {
-                    Console.WriteLine("Data category not found.");
+                    ConsoleColorUtil.WriteError("Data category not found.");
                     return;
                 }
 
-                Console.WriteLine("\nData Category Details");
-                Console.WriteLine("-------------------------");
-                Console.WriteLine("ID: " + selectedCategory.CategoryID);
-                Console.WriteLine("Name: " + selectedCategory.CategoryName);
-                Console.WriteLine("Description: " + (selectedCategory.Description ?? "N/A"));
+                ConsoleColorUtil.WriteHeading("\nData Category Details");
+                ConsoleColorUtil.WriteSeparator("-------------------------");
+                ConsoleColorUtil.WriteInfo("ID: " + selectedCategory.CategoryID);
+                ConsoleColorUtil.WriteInfo("Name: " + selectedCategory.CategoryName);
+                ConsoleColorUtil.WriteInfo("Description: " + (selectedCategory.Description ?? "N/A"));
             }
             catch (System.Exception ex)
             {
@@ -610,19 +717,19 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (categories.Count == 0)
                 {
-                    Console.WriteLine("\nNo data categories found.");
+                    ConsoleColorUtil.WriteWarning("\nNo data categories found.");
                     return;
                 }
 
-                Console.WriteLine("\nRegistered Data Categories");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRegistered Data Categories");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (DataCategory category in categories)
                 {
-                    Console.WriteLine("ID: " + category.CategoryID);
-                    Console.WriteLine("Name: " + category.CategoryName);
-                    Console.WriteLine("Description: " + (category.Description ?? "N/A"));
-                    Console.WriteLine("----------------------------------------");
+                    ConsoleColorUtil.WriteInfo("ID: " + category.CategoryID);
+                    ConsoleColorUtil.WriteInfo("Name: " + category.CategoryName);
+                    ConsoleColorUtil.WriteInfo("Description: " + (category.Description ?? "N/A"));
+                    ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 }
             }
             catch (System.Exception ex)
@@ -639,20 +746,26 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" PURPOSE AND CATEGORY MAPPING");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" PURPOSE AND CATEGORY MAPPING");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Assign Category to Processing Purpose");
-                Console.WriteLine("2. View Categories Mapped to a Purpose");
-                Console.WriteLine("3. View All Purpose-Category Mappings");
-                Console.WriteLine("4. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Assign Category to Processing Purpose");
+                ConsoleColorUtil.WriteInfo("2. View Categories Mapped to a Purpose");
+                ConsoleColorUtil.WriteInfo("3. View All Purpose-Category Mappings");
+                ConsoleColorUtil.WriteInfo("4. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -675,13 +788,13 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 4)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -697,17 +810,17 @@ namespace DataPrivacyConsentManagement.Main
                     return;
                 }
 
-                Console.Write("\nEnter Purpose ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Purpose ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int purposeID))
                 {
-                    Console.WriteLine("Invalid Purpose ID.");
+                    ConsoleColorUtil.WriteError("Invalid Purpose ID.");
                     return;
                 }
 
                 if (_purposeService.GetPurposeById(purposeID) == null)
                 {
-                    Console.WriteLine("Processing purpose not found.");
+                    ConsoleColorUtil.WriteError("Processing purpose not found.");
                     return;
                 }
 
@@ -716,17 +829,17 @@ namespace DataPrivacyConsentManagement.Main
                     return;
                 }
 
-                Console.Write("\nEnter Category ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Category ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int categoryID))
                 {
-                    Console.WriteLine("Invalid Category ID.");
+                    ConsoleColorUtil.WriteError("Invalid Category ID.");
                     return;
                 }
 
                 if (_categoryService.GetCategoryById(categoryID) == null)
                 {
-                    Console.WriteLine("Data category not found.");
+                    ConsoleColorUtil.WriteError("Data category not found.");
                     return;
                 }
 
@@ -736,7 +849,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 int mappingID = _mappingService.AddPurposeDataCategory(mapping);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Category assigned to processing purpose successfully. Mapping ID: {mappingID}");
             }
             catch (System.Exception ex)
@@ -754,11 +867,11 @@ namespace DataPrivacyConsentManagement.Main
                     return;
                 }
 
-                Console.Write("\nEnter Purpose ID to view mapped categories: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Purpose ID to view mapped categories: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int purposeID))
                 {
-                    Console.WriteLine("Invalid Purpose ID.");
+                    ConsoleColorUtil.WriteError("Invalid Purpose ID.");
                     return;
                 }
 
@@ -767,7 +880,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (purpose == null)
                 {
-                    Console.WriteLine("Processing purpose not found.");
+                    ConsoleColorUtil.WriteError("Processing purpose not found.");
                     return;
                 }
 
@@ -776,7 +889,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (mappings.Count == 0)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteWarning(
                         $"\nNo categories are mapped to '{purpose.PurposeName}'.");
                     return;
                 }
@@ -785,9 +898,9 @@ namespace DataPrivacyConsentManagement.Main
                     _categoryService.GetAllCategories()
                         .ToDictionary(c => c.CategoryID, c => c.CategoryName);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteHeading(
                     $"\nMapped Categories for Purpose: {purpose.PurposeName} (ID: {purpose.PurposeID})");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (PurposeDataCategory mapping in mappings)
                 {
@@ -796,7 +909,7 @@ namespace DataPrivacyConsentManagement.Main
                         ? name
                         : "Unknown";
 
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         $"Category ID: {mapping.CategoryID} | Category Name: {categoryName}");
                 }
             }
@@ -815,7 +928,7 @@ namespace DataPrivacyConsentManagement.Main
 
                 if (mappings.Count == 0)
                 {
-                    Console.WriteLine("\nNo purpose-category mappings found.");
+                    ConsoleColorUtil.WriteWarning("\nNo purpose-category mappings found.");
                     return;
                 }
 
@@ -827,8 +940,8 @@ namespace DataPrivacyConsentManagement.Main
                     _categoryService.GetAllCategories()
                         .ToDictionary(c => c.CategoryID, c => c.CategoryName);
 
-                Console.WriteLine("\nAll Purpose-Category Mappings");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nAll Purpose-Category Mappings");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (PurposeDataCategory mapping in mappings)
                 {
@@ -842,7 +955,7 @@ namespace DataPrivacyConsentManagement.Main
                         ? cName
                         : "Unknown";
 
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         $"Purpose ID: {mapping.PurposeID} ({purposeName}) -> Category ID: {mapping.CategoryID} ({categoryName})");
                 }
             }
@@ -859,20 +972,20 @@ namespace DataPrivacyConsentManagement.Main
 
             if (purposes.Count == 0)
             {
-                Console.WriteLine("\nNo processing purposes found.");
+                ConsoleColorUtil.WriteWarning("\nNo processing purposes found.");
                 return false;
             }
 
-            Console.WriteLine("\nAvailable Processing Purposes");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Processing Purposes");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (ProcessingPurpose purpose in purposes)
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {purpose.PurposeID} | Name: {purpose.PurposeName} | Active: {(purpose.IsActive ? "Yes" : "No")}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -883,20 +996,20 @@ namespace DataPrivacyConsentManagement.Main
 
             if (categories.Count == 0)
             {
-                Console.WriteLine("\nNo data categories found.");
+                ConsoleColorUtil.WriteWarning("\nNo data categories found.");
                 return false;
             }
 
-            Console.WriteLine("\nAvailable Data Categories");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Data Categories");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (DataCategory category in categories)
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {category.CategoryID} | Name: {category.CategoryName}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -908,22 +1021,28 @@ namespace DataPrivacyConsentManagement.Main
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" CONSENT MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" CONSENT MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Give Consent");
-                Console.WriteLine("2. View Consent by ID");
-                Console.WriteLine("3. View Consents by Principal");
-                Console.WriteLine("4. Withdraw Consent");
-                Console.WriteLine("5. Check Processing Permission");
-                Console.WriteLine("6. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Give Consent");
+                ConsoleColorUtil.WriteInfo("2. View Consent by ID");
+                ConsoleColorUtil.WriteInfo("3. View Consents by Principal");
+                ConsoleColorUtil.WriteInfo("4. Withdraw Consent");
+                ConsoleColorUtil.WriteInfo("5. Check Processing Permission");
+                ConsoleColorUtil.WriteInfo("6. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -954,13 +1073,13 @@ namespace DataPrivacyConsentManagement.Main
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 6)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -977,17 +1096,17 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
                 if (_principalService.GetPrincipalById(principalID) == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -996,11 +1115,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Purpose ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Purpose ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int purposeID))
                 {
-                    Console.WriteLine("Invalid Purpose ID.");
+                    ConsoleColorUtil.WriteError("Invalid Purpose ID.");
                     return;
                 }
 
@@ -1012,7 +1131,7 @@ private void GiveConsent()
 
                 int consentID = _consentService.GiveConsent(consent);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Consent recorded successfully. Consent ID: {consentID}");
             }
             catch (System.Exception ex)
@@ -1030,11 +1149,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Consent ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Consent ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int consentID))
                 {
-                    Console.WriteLine("Invalid Consent ID.");
+                    ConsoleColorUtil.WriteError("Invalid Consent ID.");
                     return;
                 }
 
@@ -1043,7 +1162,7 @@ private void GiveConsent()
 
                 if (consent == null)
                 {
-                    Console.WriteLine("Consent record not found.");
+                    ConsoleColorUtil.WriteError("Consent record not found.");
                     return;
                 }
 
@@ -1052,8 +1171,8 @@ private void GiveConsent()
                 ProcessingPurpose? purpose =
                     _purposeService.GetPurposeById(consent.PurposeID);
 
-                Console.WriteLine("\nConsent Details");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nConsent Details");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 PrintConsentDetails(
                     consent,
                     principal?.FullName ?? "Unknown",
@@ -1074,11 +1193,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID to view consents: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID to view consents: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
@@ -1087,7 +1206,7 @@ private void GiveConsent()
 
                 if (principal == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -1096,7 +1215,7 @@ private void GiveConsent()
 
                 if (consents.Count == 0)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteWarning(
                         $"\nNo consent records found for {principal.FullName}.");
                     return;
                 }
@@ -1105,9 +1224,9 @@ private void GiveConsent()
                     _purposeService.GetAllPurposes()
                         .ToDictionary(p => p.PurposeID, p => p.PurposeName);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteHeading(
                     $"\nConsent Records for {principal.FullName} (ID: {principal.PrincipalID})");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (ConsentRecord consent in consents)
                 {
@@ -1117,7 +1236,7 @@ private void GiveConsent()
                         : "Unknown";
 
                     PrintConsentDetails(consent, principal.FullName, purposeName);
-                    Console.WriteLine("----------------------------------------");
+                    ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 }
             }
             catch (System.Exception ex)
@@ -1135,11 +1254,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Consent ID to withdraw: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Consent ID to withdraw: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int consentID))
                 {
-                    Console.WriteLine("Invalid Consent ID.");
+                    ConsoleColorUtil.WriteError("Invalid Consent ID.");
                     return;
                 }
 
@@ -1148,7 +1267,7 @@ private void GiveConsent()
 
                 if (consent == null)
                 {
-                    Console.WriteLine("Consent record not found.");
+                    ConsoleColorUtil.WriteError("Consent record not found.");
                     return;
                 }
 
@@ -1157,25 +1276,25 @@ private void GiveConsent()
                 ProcessingPurpose? purpose =
                     _purposeService.GetPurposeById(consent.PurposeID);
 
-                Console.WriteLine("\nSelected Consent Record");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nSelected Consent Record");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 PrintConsentDetails(
                     consent,
                     principal?.FullName ?? "Unknown",
                     purpose?.PurposeName ?? "Unknown");
 
-                Console.Write("\nConfirm withdrawal of this consent? (Y/N): ");
+                ConsoleColorUtil.WritePrompt("\nConfirm withdrawal of this consent? (Y/N): ");
                 string confirm = (Console.ReadLine() ?? "").Trim().ToLower();
 
                 if (confirm != "y" && confirm != "yes")
                 {
-                    Console.WriteLine("Consent withdrawal cancelled.");
+                    ConsoleColorUtil.WriteWarning("Consent withdrawal cancelled.");
                     return;
                 }
 
                 _consentService.WithdrawConsent(consentID);
 
-                Console.WriteLine("Consent withdrawn successfully.");
+                ConsoleColorUtil.WriteSuccess("Consent withdrawn successfully.");
             }
             catch (System.Exception ex)
             {
@@ -1192,17 +1311,17 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
                 if (_principalService.GetPrincipalById(principalID) == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -1211,11 +1330,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Purpose ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Purpose ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int purposeID))
                 {
-                    Console.WriteLine("Invalid Purpose ID.");
+                    ConsoleColorUtil.WriteError("Invalid Purpose ID.");
                     return;
                 }
 
@@ -1225,12 +1344,12 @@ private void GiveConsent()
                 Console.WriteLine();
                 if (isAllowed)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteSuccess(
                         "Processing Permission: ALLOWED (Purpose is active and valid consent is active and not expired).");
                 }
                 else
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteError(
                         "Processing Permission: DENIED (Purpose is inactive, or no valid active non-expired consent exists).");
                 }
             }
@@ -1247,20 +1366,20 @@ private void GiveConsent()
 
             if (principals.Count == 0)
             {
-                Console.WriteLine("\nNo principals found.");
+                ConsoleColorUtil.WriteWarning("\nNo principals found.");
                 return false;
             }
 
-            Console.WriteLine("\nAvailable Data Principals");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Data Principals");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (DataPrincipal principal in principals)
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {principal.PrincipalID} | Name: {principal.FullName}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -1271,7 +1390,7 @@ private void GiveConsent()
 
             if (principals.Count == 0)
             {
-                Console.WriteLine("\nNo consent records found.");
+                ConsoleColorUtil.WriteWarning("\nNo consent records found.");
                 return false;
             }
 
@@ -1295,12 +1414,12 @@ private void GiveConsent()
 
             if (allConsents.Count == 0)
             {
-                Console.WriteLine("\nNo consent records found.");
+                ConsoleColorUtil.WriteWarning("\nNo consent records found.");
                 return false;
             }
 
-            Console.WriteLine("\nAvailable Consent Records");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Consent Records");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach ((ConsentRecord consent, string principalName) in allConsents
                 .OrderBy(c => c.Consent.ConsentID))
@@ -1310,11 +1429,11 @@ private void GiveConsent()
                     ? pName
                     : "Unknown";
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {consent.ConsentID} | Principal: {principalName} (ID: {consent.PrincipalID}) | Purpose: {purposeName} (ID: {consent.PurposeID}) | Status: {consent.ConsentStatus}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -1323,16 +1442,25 @@ private void GiveConsent()
             string principalName,
             string purposeName)
         {
-            Console.WriteLine("Consent ID: " + consent.ConsentID);
-            Console.WriteLine($"Principal: {principalName} (ID: {consent.PrincipalID})");
-            Console.WriteLine($"Purpose: {purposeName} (ID: {consent.PurposeID})");
-            Console.WriteLine("Status: " + consent.ConsentStatus);
-            Console.WriteLine("Given At: " + consent.GivenAt.ToString("yyyy-MM-dd HH:mm:ss"));
-            Console.WriteLine("Withdrawn At: " +
+            ConsoleColorUtil.WriteInfo("Consent ID: " + consent.ConsentID);
+            ConsoleColorUtil.WriteInfo($"Principal: {principalName} (ID: {consent.PrincipalID})");
+            ConsoleColorUtil.WriteInfo($"Purpose: {purposeName} (ID: {consent.PurposeID})");
+
+            if (consent.ConsentStatus == "Active")
+            {
+                ConsoleColorUtil.WriteSuccess("Status: " + consent.ConsentStatus);
+            }
+            else
+            {
+                ConsoleColorUtil.WriteError("Status: " + consent.ConsentStatus);
+            }
+
+            ConsoleColorUtil.WriteInfo("Given At: " + consent.GivenAt.ToString("yyyy-MM-dd HH:mm:ss"));
+            ConsoleColorUtil.WriteInfo("Withdrawn At: " +
                 (consent.WithdrawnAt.HasValue
                     ? consent.WithdrawnAt.Value.ToString("yyyy-MM-dd HH:mm:ss")
                     : "N/A"));
-            Console.WriteLine("Expires At: " +
+            ConsoleColorUtil.WriteInfo("Expires At: " +
                 (consent.ExpiresAt.HasValue
                     ? consent.ExpiresAt.Value.ToString("yyyy-MM-dd HH:mm:ss")
                     : "No Expiry"));
@@ -1346,20 +1474,26 @@ private void GiveConsent()
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" RETENTION POLICY MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" RETENTION POLICY MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Add Retention Policy");
-                Console.WriteLine("2. View Retention Policy by ID");
-                Console.WriteLine("3. View All Retention Policies");
-                Console.WriteLine("4. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Add Retention Policy");
+                ConsoleColorUtil.WriteInfo("2. View Retention Policy by ID");
+                ConsoleColorUtil.WriteInfo("3. View All Retention Policies");
+                ConsoleColorUtil.WriteInfo("4. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -1382,13 +1516,13 @@ private void GiveConsent()
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 4)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -1397,19 +1531,19 @@ private void GiveConsent()
 
         private void AddRetentionPolicy()
         {
-            Console.WriteLine("\nEnter retention policy details:");
+            ConsoleColorUtil.WriteHeading("\nEnter retention policy details:");
 
-            Console.Write("Policy Name: ");
+            ConsoleColorUtil.WritePrompt("Policy Name: ");
             string policyName = Console.ReadLine() ?? "";
 
-            Console.Write("Retention Period (Days): ");
+            ConsoleColorUtil.WritePrompt("Retention Period (Days): ");
             if (!int.TryParse(Console.ReadLine(), out int retentionPeriodDays))
             {
-                Console.WriteLine("Invalid retention period.");
+                ConsoleColorUtil.WriteError("Invalid retention period.");
                 return;
             }
 
-            Console.Write("Legal Retention Required? (Y/N): ");
+            ConsoleColorUtil.WritePrompt("Legal Retention Required? (Y/N): ");
             string legalInput = (Console.ReadLine() ?? "").Trim().ToLower();
 
             bool legalRetentionRequired;
@@ -1423,11 +1557,11 @@ private void GiveConsent()
             }
             else
             {
-                Console.WriteLine("Invalid input. Please enter Y or N.");
+                ConsoleColorUtil.WriteError("Invalid input. Please enter Y or N.");
                 return;
             }
 
-            Console.Write("Description (optional): ");
+            ConsoleColorUtil.WritePrompt("Description (optional): ");
             string? descriptionInput = Console.ReadLine();
             string? description = string.IsNullOrWhiteSpace(descriptionInput)
                 ? null
@@ -1445,7 +1579,7 @@ private void GiveConsent()
 
                 int policyID = _retentionPolicyService.AddRetentionPolicy(policy);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Retention policy added successfully. Policy ID: {policyID}");
             }
             catch (System.Exception ex)
@@ -1463,11 +1597,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Policy ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Policy ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int policyID))
                 {
-                    Console.WriteLine("Invalid Policy ID.");
+                    ConsoleColorUtil.WriteError("Invalid Policy ID.");
                     return;
                 }
 
@@ -1476,12 +1610,12 @@ private void GiveConsent()
 
                 if (selectedPolicy == null)
                 {
-                    Console.WriteLine("Retention policy not found.");
+                    ConsoleColorUtil.WriteError("Retention policy not found.");
                     return;
                 }
 
-                Console.WriteLine("\nRetention Policy Details");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRetention Policy Details");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 PrintRetentionPolicyDetails(selectedPolicy);
             }
             catch (System.Exception ex)
@@ -1499,17 +1633,17 @@ private void GiveConsent()
 
                 if (policies.Count == 0)
                 {
-                    Console.WriteLine("\nNo retention policies found.");
+                    ConsoleColorUtil.WriteWarning("\nNo retention policies found.");
                     return;
                 }
 
-                Console.WriteLine("\nRegistered Retention Policies");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRegistered Retention Policies");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
                 foreach (RetentionPolicy policy in policies)
                 {
                     PrintRetentionPolicyDetails(policy);
-                    Console.WriteLine("----------------------------------------");
+                    ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 }
             }
             catch (System.Exception ex)
@@ -1526,23 +1660,29 @@ private void GiveConsent()
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" PERSONAL DATA RECORD MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" PERSONAL DATA RECORD MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Add Personal Data Record");
-                Console.WriteLine("2. View Personal Data Record by ID");
-                Console.WriteLine("3. View Records by Principal");
-                Console.WriteLine("4. View All Personal Data Records");
-                Console.WriteLine("5. View Expired Records");
-                Console.WriteLine("6. Erase Personal Data Record");
-                Console.WriteLine("7. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Add Personal Data Record");
+                ConsoleColorUtil.WriteInfo("2. View Personal Data Record by ID");
+                ConsoleColorUtil.WriteInfo("3. View Records by Principal");
+                ConsoleColorUtil.WriteInfo("4. View All Personal Data Records");
+                ConsoleColorUtil.WriteInfo("5. View Expired Records");
+                ConsoleColorUtil.WriteInfo("6. Erase Personal Data Record");
+                ConsoleColorUtil.WriteInfo("7. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -1577,13 +1717,13 @@ private void GiveConsent()
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 7)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -1599,17 +1739,17 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
                 if (_principalService.GetPrincipalById(principalID) == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -1618,17 +1758,17 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Category ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Category ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int categoryID))
                 {
-                    Console.WriteLine("Invalid Category ID.");
+                    ConsoleColorUtil.WriteError("Invalid Category ID.");
                     return;
                 }
 
                 if (_categoryService.GetCategoryById(categoryID) == null)
                 {
-                    Console.WriteLine("Data category not found.");
+                    ConsoleColorUtil.WriteError("Data category not found.");
                     return;
                 }
 
@@ -1637,15 +1777,15 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Policy ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Policy ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int policyID))
                 {
-                    Console.WriteLine("Invalid Policy ID.");
+                    ConsoleColorUtil.WriteError("Invalid Policy ID.");
                     return;
                 }
 
-                Console.Write("Record Description (optional): ");
+                ConsoleColorUtil.WritePrompt("Record Description (optional): ");
                 string? descriptionInput = Console.ReadLine();
                 string? description = string.IsNullOrWhiteSpace(descriptionInput)
                     ? null
@@ -1666,12 +1806,12 @@ private void GiveConsent()
                 PersonalDataRecord? createdRecord =
                     _personalDataRecordService.GetRecordById(recordID);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Personal data record added successfully. Record ID: {recordID}");
 
                 if (createdRecord != null)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         "Retention End Date: " +
                         createdRecord.RetentionEndDate.ToString("yyyy-MM-dd HH:mm:ss"));
                 }
@@ -1691,11 +1831,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Record ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Record ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int recordID))
                 {
-                    Console.WriteLine("Invalid Record ID.");
+                    ConsoleColorUtil.WriteError("Invalid Record ID.");
                     return;
                 }
 
@@ -1704,12 +1844,12 @@ private void GiveConsent()
 
                 if (record == null)
                 {
-                    Console.WriteLine("Personal data record not found.");
+                    ConsoleColorUtil.WriteError("Personal data record not found.");
                     return;
                 }
 
-                Console.WriteLine("\nPersonal Data Record Details");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nPersonal Data Record Details");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayPersonalDataRecordList(new List<PersonalDataRecord> { record });
             }
             catch (System.Exception ex)
@@ -1727,11 +1867,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID to view records: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID to view records: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
@@ -1740,7 +1880,7 @@ private void GiveConsent()
 
                 if (principal == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -1749,14 +1889,14 @@ private void GiveConsent()
 
                 if (records.Count == 0)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteWarning(
                         $"\nNo personal data records found for {principal.FullName}.");
                     return;
                 }
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteHeading(
                     $"\nPersonal Data Records for {principal.FullName} (ID: {principal.PrincipalID})");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayPersonalDataRecordList(records);
             }
             catch (System.Exception ex)
@@ -1774,12 +1914,12 @@ private void GiveConsent()
 
                 if (records.Count == 0)
                 {
-                    Console.WriteLine("\nNo personal data records found.");
+                    ConsoleColorUtil.WriteWarning("\nNo personal data records found.");
                     return;
                 }
 
-                Console.WriteLine("\nAll Personal Data Records");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nAll Personal Data Records");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayPersonalDataRecordList(records);
             }
             catch (System.Exception ex)
@@ -1797,12 +1937,12 @@ private void GiveConsent()
 
                 if (expiredRecords.Count == 0)
                 {
-                    Console.WriteLine("\nNo expired personal data records found.");
+                    ConsoleColorUtil.WriteWarning("\nNo expired personal data records found.");
                     return;
                 }
 
-                Console.WriteLine("\nExpired Personal Data Records");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nExpired Personal Data Records");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayPersonalDataRecordList(expiredRecords);
             }
             catch (System.Exception ex)
@@ -1820,11 +1960,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Record ID to erase: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Record ID to erase: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int recordID))
                 {
-                    Console.WriteLine("Invalid Record ID.");
+                    ConsoleColorUtil.WriteError("Invalid Record ID.");
                     return;
                 }
 
@@ -1833,26 +1973,26 @@ private void GiveConsent()
 
                 if (record == null)
                 {
-                    Console.WriteLine("Personal data record not found.");
+                    ConsoleColorUtil.WriteError("Personal data record not found.");
                     return;
                 }
 
-                Console.WriteLine("\nSelected Personal Data Record");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nSelected Personal Data Record");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayPersonalDataRecordList(new List<PersonalDataRecord> { record });
 
-                Console.Write("\nConfirm erasure of this personal data record? (Y/N): ");
+                ConsoleColorUtil.WritePrompt("\nConfirm erasure of this personal data record? (Y/N): ");
                 string confirm = (Console.ReadLine() ?? "").Trim().ToLower();
 
                 if (confirm != "y" && confirm != "yes")
                 {
-                    Console.WriteLine("Record erasure cancelled.");
+                    ConsoleColorUtil.WriteWarning("Record erasure cancelled.");
                     return;
                 }
 
                 _personalDataRecordService.EraseRecord(recordID);
 
-                Console.WriteLine("Personal data record erased successfully.");
+                ConsoleColorUtil.WriteSuccess("Personal data record erased successfully.");
             }
             catch (System.Exception ex)
             {
@@ -1867,20 +2007,20 @@ private void GiveConsent()
 
             if (policies.Count == 0)
             {
-                Console.WriteLine("\nNo retention policies found.");
+                ConsoleColorUtil.WriteWarning("\nNo retention policies found.");
                 return false;
             }
 
-            Console.WriteLine("\nAvailable Retention Policies");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Retention Policies");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (RetentionPolicy policy in policies)
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {policy.PolicyID} | Name: {policy.PolicyName} | Days: {policy.RetentionPeriodDays} | Legal Retention: {(policy.LegalRetentionRequired ? "Yes" : "No")}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -1891,7 +2031,7 @@ private void GiveConsent()
 
             if (records.Count == 0)
             {
-                Console.WriteLine("\nNo personal data records found.");
+                ConsoleColorUtil.WriteWarning("\nNo personal data records found.");
                 return false;
             }
 
@@ -1907,8 +2047,8 @@ private void GiveConsent()
                 _retentionPolicyService.GetAllPolicies()
                     .ToDictionary(p => p.PolicyID, p => p.PolicyName);
 
-            Console.WriteLine("\nAvailable Personal Data Records");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Personal Data Records");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (PersonalDataRecord record in records)
             {
@@ -1927,11 +2067,11 @@ private void GiveConsent()
                     ? polName
                     : "Unknown";
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {record.RecordID} | Principal: {principalName} | Category: {categoryName} | Policy: {policyName} | Erased: {(record.IsErased ? "Yes" : "No")}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -1970,18 +2110,24 @@ private void GiveConsent()
                     policy?.PolicyName ?? "Unknown",
                     policy?.LegalRetentionRequired ?? false);
 
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
             }
         }
 
         private static void PrintRetentionPolicyDetails(RetentionPolicy policy)
         {
-            Console.WriteLine("Policy ID: " + policy.PolicyID);
-            Console.WriteLine("Policy Name: " + policy.PolicyName);
-            Console.WriteLine("Retention Period (Days): " + policy.RetentionPeriodDays);
-            Console.WriteLine("Legal Retention Required: " +
-                (policy.LegalRetentionRequired ? "Yes" : "No"));
-            Console.WriteLine("Description: " + (policy.Description ?? "N/A"));
+            ConsoleColorUtil.WriteInfo("Policy ID: " + policy.PolicyID);
+            ConsoleColorUtil.WriteInfo("Policy Name: " + policy.PolicyName);
+            ConsoleColorUtil.WriteInfo("Retention Period (Days): " + policy.RetentionPeriodDays);
+            if (policy.LegalRetentionRequired)
+            {
+                ConsoleColorUtil.WriteWarning("Legal Retention Required: Yes");
+            }
+            else
+            {
+                ConsoleColorUtil.WriteInfo("Legal Retention Required: No");
+            }
+            ConsoleColorUtil.WriteInfo("Description: " + (policy.Description ?? "N/A"));
         }
 
         private static void PrintPersonalDataRecordDetails(
@@ -1991,18 +2137,24 @@ private void GiveConsent()
             string policyName,
             bool legalRetentionRequired)
         {
-            Console.WriteLine("Record ID: " + record.RecordID);
-            Console.WriteLine($"Principal: {principalName} (ID: {record.PrincipalID})");
-            Console.WriteLine($"Category: {categoryName} (ID: {record.CategoryID})");
-            Console.WriteLine($"Retention Policy: {policyName} (ID: {record.PolicyID})");
-            Console.WriteLine("Legal Retention Required: " +
-                (legalRetentionRequired ? "Yes" : "No"));
-            Console.WriteLine("Description: " + (record.RecordDescription ?? "N/A"));
-            Console.WriteLine("Created At: " +
+            ConsoleColorUtil.WriteInfo("Record ID: " + record.RecordID);
+            ConsoleColorUtil.WriteInfo($"Principal: {principalName} (ID: {record.PrincipalID})");
+            ConsoleColorUtil.WriteInfo($"Category: {categoryName} (ID: {record.CategoryID})");
+            ConsoleColorUtil.WriteInfo($"Retention Policy: {policyName} (ID: {record.PolicyID})");
+            if (legalRetentionRequired)
+            {
+                ConsoleColorUtil.WriteWarning("Legal Retention Required: Yes");
+            }
+            else
+            {
+                ConsoleColorUtil.WriteInfo("Legal Retention Required: No");
+            }
+            ConsoleColorUtil.WriteInfo("Description: " + (record.RecordDescription ?? "N/A"));
+            ConsoleColorUtil.WriteInfo("Created At: " +
                 record.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"));
-            Console.WriteLine("Retention End Date: " +
+            ConsoleColorUtil.WriteInfo("Retention End Date: " +
                 record.RetentionEndDate.ToString("yyyy-MM-dd HH:mm:ss"));
-            Console.WriteLine("Is Erased: " + (record.IsErased ? "Yes" : "No"));
+            ConsoleColorUtil.WriteInfo("Is Erased: " + (record.IsErased ? "Yes" : "No"));
         }
 
         private void RightsRequestMenu()
@@ -2013,24 +2165,30 @@ private void GiveConsent()
             {
                 ClearScreen();
 
-                Console.WriteLine("========================================");
-                Console.WriteLine(" RIGHTS REQUEST MANAGEMENT");
-                Console.WriteLine("========================================");
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" RIGHTS REQUEST MANAGEMENT");
+                ConsoleColorUtil.WriteSeparator("========================================");
 
-                Console.WriteLine("1. Submit Rights Request");
-                Console.WriteLine("2. View Rights Request by ID");
-                Console.WriteLine("3. View Requests by Principal");
-                Console.WriteLine("4. View All Rights Requests");
-                Console.WriteLine("5. Update Request Status");
-                Console.WriteLine("6. Process Overdue Requests");
-                Console.WriteLine("7. Process Erasure Request");
-                Console.WriteLine("8. Back to Main Menu");
+                ConsoleColorUtil.WriteInfo("1. Submit Rights Request");
+                ConsoleColorUtil.WriteInfo("2. View Rights Request by ID");
+                ConsoleColorUtil.WriteInfo("3. View Requests by Principal");
+                ConsoleColorUtil.WriteInfo("4. View All Rights Requests");
+                ConsoleColorUtil.WriteInfo("5. Update Request Status");
+                ConsoleColorUtil.WriteInfo("6. Process Overdue Requests");
+                ConsoleColorUtil.WriteInfo("7. Process Erasure Request");
+                ConsoleColorUtil.WriteInfo("8. Back to Main Menu");
 
-                Console.Write("\nEnter your choice: ");
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out choice))
+                string? input = Console.ReadLine();
+                if (input == null)
                 {
-                    Console.WriteLine("Invalid input.");
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
                     WaitForKeyPress();
                     continue;
                 }
@@ -2069,13 +2227,13 @@ private void GiveConsent()
                         break;
 
                     default:
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleColorUtil.WriteError("Invalid choice.");
                         break;
                 }
 
                 if (choice != 8)
                 {
-                    Console.WriteLine("\nPress any key to continue...");
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
                     WaitForKeyPress();
                 }
 
@@ -2091,21 +2249,21 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
                 if (_principalService.GetPrincipalById(principalID) == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
-                Console.Write("Enter Request Type (Access or Erasure): ");
+                ConsoleColorUtil.WritePrompt("Enter Request Type (Access or Erasure): ");
                 string requestType = (Console.ReadLine() ?? "").Trim();
 
                 int requestID =
@@ -2114,15 +2272,15 @@ private void GiveConsent()
                 RightsRequest? createdRequest =
                     _rightsRequestService.GetRequestById(requestID);
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteSuccess(
                     $"Rights request submitted successfully. Request ID: {requestID}");
 
                 if (createdRequest != null)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         "Requested Date: " +
                         createdRequest.RequestedAt.ToString("yyyy-MM-dd HH:mm:ss"));
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteInfo(
                         "Due Date: " +
                         createdRequest.DueDate.ToString("yyyy-MM-dd HH:mm:ss"));
                 }
@@ -2142,11 +2300,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Request ID to view details: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Request ID to view details: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int requestID))
                 {
-                    Console.WriteLine("Invalid Request ID.");
+                    ConsoleColorUtil.WriteError("Invalid Request ID.");
                     return;
                 }
 
@@ -2155,12 +2313,12 @@ private void GiveConsent()
 
                 if (request == null)
                 {
-                    Console.WriteLine("Rights request not found.");
+                    ConsoleColorUtil.WriteError("Rights request not found.");
                     return;
                 }
 
-                Console.WriteLine("\nRights Request Details");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nRights Request Details");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(new List<RightsRequest> { request });
             }
             catch (System.Exception ex)
@@ -2178,11 +2336,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Principal ID to view requests: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Principal ID to view requests: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int principalID))
                 {
-                    Console.WriteLine("Invalid Principal ID.");
+                    ConsoleColorUtil.WriteError("Invalid Principal ID.");
                     return;
                 }
 
@@ -2191,7 +2349,7 @@ private void GiveConsent()
 
                 if (principal == null)
                 {
-                    Console.WriteLine("Principal not found.");
+                    ConsoleColorUtil.WriteError("Principal not found.");
                     return;
                 }
 
@@ -2200,14 +2358,14 @@ private void GiveConsent()
 
                 if (requests.Count == 0)
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteWarning(
                         $"\nNo rights requests found for {principal.FullName}.");
                     return;
                 }
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteHeading(
                     $"\nRights Requests for {principal.FullName} (ID: {principal.PrincipalID})");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(requests);
             }
             catch (System.Exception ex)
@@ -2225,12 +2383,12 @@ private void GiveConsent()
 
                 if (requests.Count == 0)
                 {
-                    Console.WriteLine("\nNo rights requests found.");
+                    ConsoleColorUtil.WriteWarning("\nNo rights requests found.");
                     return;
                 }
 
-                Console.WriteLine("\nAll Rights Requests");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nAll Rights Requests");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(requests);
             }
             catch (System.Exception ex)
@@ -2248,11 +2406,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Request ID to update status: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Request ID to update status: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int requestID))
                 {
-                    Console.WriteLine("Invalid Request ID.");
+                    ConsoleColorUtil.WriteError("Invalid Request ID.");
                     return;
                 }
 
@@ -2261,27 +2419,27 @@ private void GiveConsent()
 
                 if (request == null)
                 {
-                    Console.WriteLine("Rights request not found.");
+                    ConsoleColorUtil.WriteError("Rights request not found.");
                     return;
                 }
 
-                Console.WriteLine("\nSelected Rights Request");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nSelected Rights Request");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(new List<RightsRequest> { request });
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteWarning(
                     "\nValid statuses: Received, InProgress, Completed, Rejected, Escalated");
-                Console.Write("Enter new status: ");
+                ConsoleColorUtil.WritePrompt("Enter new status: ");
                 string newStatus = (Console.ReadLine() ?? "").Trim();
 
                 if (string.Equals(newStatus, "Rejected", StringComparison.OrdinalIgnoreCase))
                 {
-                    Console.Write("Enter Rejection Reason: ");
+                    ConsoleColorUtil.WritePrompt("Enter Rejection Reason: ");
                     string rejectionReason = (Console.ReadLine() ?? "").Trim();
 
                     if (string.IsNullOrWhiteSpace(rejectionReason))
                     {
-                        Console.WriteLine("Rejection reason is required.");
+                        ConsoleColorUtil.WriteError("Rejection reason is required.");
                         return;
                     }
 
@@ -2295,7 +2453,7 @@ private void GiveConsent()
                     _rightsRequestService.UpdateRequestStatus(requestID, newStatus);
                 }
 
-                Console.WriteLine("Request status updated successfully.");
+                ConsoleColorUtil.WriteSuccess("Request status updated successfully.");
             }
             catch (System.Exception ex)
             {
@@ -2309,19 +2467,19 @@ private void GiveConsent()
             {
                 _rightsRequestService.ProcessOverdueRequests();
 
-                Console.WriteLine("\nOverdue requests processed successfully.");
+                ConsoleColorUtil.WriteSuccess("\nOverdue requests processed successfully.");
 
                 List<RightsRequest> requests =
                     _rightsRequestService.GetAllRequests();
 
                 if (requests.Count == 0)
                 {
-                    Console.WriteLine("No rights requests found.");
+                    ConsoleColorUtil.WriteWarning("No rights requests found.");
                     return;
                 }
 
-                Console.WriteLine("\nCurrent Rights Request Statuses");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nCurrent Rights Request Statuses");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(requests);
             }
             catch (System.Exception ex)
@@ -2339,11 +2497,11 @@ private void GiveConsent()
                     return;
                 }
 
-                Console.Write("\nEnter Request ID to process erasure: ");
+                ConsoleColorUtil.WritePrompt("\nEnter Request ID to process erasure: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int requestID))
                 {
-                    Console.WriteLine("Invalid Request ID.");
+                    ConsoleColorUtil.WriteError("Invalid Request ID.");
                     return;
                 }
 
@@ -2352,20 +2510,20 @@ private void GiveConsent()
 
                 if (request == null)
                 {
-                    Console.WriteLine("Rights request not found.");
+                    ConsoleColorUtil.WriteError("Rights request not found.");
                     return;
                 }
 
-                Console.WriteLine("\nSelected Rights Request");
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteHeading("\nSelected Rights Request");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
                 DisplayRightsRequestList(new List<RightsRequest> { request });
 
-                Console.Write("\nConfirm processing this erasure request? (Y/N): ");
+                ConsoleColorUtil.WritePrompt("\nConfirm processing this erasure request? (Y/N): ");
                 string confirm = (Console.ReadLine() ?? "").Trim().ToLower();
 
                 if (confirm != "y" && confirm != "yes")
                 {
-                    Console.WriteLine("Erasure request processing cancelled.");
+                    ConsoleColorUtil.WriteWarning("Erasure request processing cancelled.");
                     return;
                 }
 
@@ -2377,19 +2535,19 @@ private void GiveConsent()
                 Console.WriteLine();
                 if (updatedRequest?.RequestStatus == "Completed")
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteSuccess(
                         "Erasure request COMPLETED. Eligible personal data records have been erased.");
                 }
                 else if (updatedRequest?.RequestStatus == "Rejected")
                 {
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteError(
                         "Erasure request REJECTED due to legal retention requirements.");
-                    Console.WriteLine(
+                    ConsoleColorUtil.WriteError(
                         "Reason: " + (updatedRequest.RejectionReason ?? "N/A"));
                 }
                 else
                 {
-                    Console.WriteLine("Erasure request processed.");
+                    ConsoleColorUtil.WriteSuccess("Erasure request processed.");
                 }
             }
             catch (System.Exception ex)
@@ -2405,7 +2563,7 @@ private void GiveConsent()
 
             if (requests.Count == 0)
             {
-                Console.WriteLine("\nNo rights requests found.");
+                ConsoleColorUtil.WriteWarning("\nNo rights requests found.");
                 return false;
             }
 
@@ -2413,8 +2571,8 @@ private void GiveConsent()
                 _principalService.GetAllPrincipals()
                     .ToDictionary(p => p.PrincipalID, p => p.FullName);
 
-            Console.WriteLine("\nAvailable Rights Requests");
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteHeading("\nAvailable Rights Requests");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
 
             foreach (RightsRequest request in requests)
             {
@@ -2423,11 +2581,11 @@ private void GiveConsent()
                     ? pName
                     : "Unknown";
 
-                Console.WriteLine(
+                ConsoleColorUtil.WriteInfo(
                     $"ID: {request.RequestID} | Principal: {principalName} (ID: {request.PrincipalID}) | Type: {request.RequestType} | Status: {request.RequestStatus}");
             }
 
-            Console.WriteLine("----------------------------------------");
+            ConsoleColorUtil.WriteSeparator("----------------------------------------");
             return true;
         }
 
@@ -2445,7 +2603,7 @@ private void GiveConsent()
                     : "Unknown";
 
                 PrintRightsRequestDetails(request, principalName);
-                Console.WriteLine("----------------------------------------");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------");
             }
         }
 
@@ -2453,48 +2611,165 @@ private void GiveConsent()
             RightsRequest request,
             string principalName)
         {
-            Console.WriteLine("Request ID: " + request.RequestID);
-            Console.WriteLine($"Principal: {principalName} (ID: {request.PrincipalID})");
-            Console.WriteLine("Request Type: " + request.RequestType);
-            Console.WriteLine("Request Status: " + request.RequestStatus);
-            Console.WriteLine("Requested At: " +
+            ConsoleColorUtil.WriteInfo("Request ID: " + request.RequestID);
+            ConsoleColorUtil.WriteInfo($"Principal: {principalName} (ID: {request.PrincipalID})");
+            ConsoleColorUtil.WriteInfo("Request Type: " + request.RequestType);
+
+            if (request.RequestStatus == "Completed")
+            {
+                ConsoleColorUtil.WriteSuccess("Request Status: " + request.RequestStatus);
+            }
+            else if (request.RequestStatus == "Rejected")
+            {
+                ConsoleColorUtil.WriteError("Request Status: " + request.RequestStatus);
+            }
+            else if (request.RequestStatus == "Escalated")
+            {
+                ConsoleColorUtil.WriteWarning("Request Status: " + request.RequestStatus);
+            }
+            else
+            {
+                ConsoleColorUtil.WriteInfo("Request Status: " + request.RequestStatus);
+            }
+
+            ConsoleColorUtil.WriteInfo("Requested At: " +
                 request.RequestedAt.ToString("yyyy-MM-dd HH:mm:ss"));
-            Console.WriteLine("Due Date: " +
+            ConsoleColorUtil.WriteInfo("Due Date: " +
                 request.DueDate.ToString("yyyy-MM-dd HH:mm:ss"));
-            Console.WriteLine("Completed At: " +
+            ConsoleColorUtil.WriteInfo("Completed At: " +
                 (request.CompletedAt.HasValue
                     ? request.CompletedAt.Value.ToString("yyyy-MM-dd HH:mm:ss")
                     : "N/A"));
-            Console.WriteLine("Rejection Reason: " +
-                (request.RejectionReason ?? "N/A"));
+
+            if (!string.IsNullOrWhiteSpace(request.RejectionReason))
+            {
+                ConsoleColorUtil.WriteError("Rejection Reason: " + request.RejectionReason);
+            }
+            else
+            {
+                ConsoleColorUtil.WriteInfo("Rejection Reason: N/A");
+            }
+        }
+
+        private void PrivacyReportsMenu()
+        {
+            int choice;
+
+            do
+            {
+                ClearScreen();
+
+                ConsoleColorUtil.WriteSeparator("========================================");
+                ConsoleColorUtil.WriteHeading(" PRIVACY REPORTS");
+                ConsoleColorUtil.WriteSeparator("========================================");
+
+                ConsoleColorUtil.WriteInfo("1. Consent Rate by Processing Purpose");
+                ConsoleColorUtil.WriteInfo("2. Back to Main Menu");
+
+                ConsoleColorUtil.WritePrompt("\nEnter your choice: ");
+
+                string? input = Console.ReadLine();
+                if (input == null)
+                {
+                    return;
+                }
+
+                if (!int.TryParse(input, out choice))
+                {
+                    ConsoleColorUtil.WriteError("Invalid input.");
+                    WaitForKeyPress();
+                    continue;
+                }
+
+                switch (choice)
+                {
+                    case 1:
+                        ViewConsentRateByPurpose();
+                        break;
+
+                    case 2:
+                        break;
+
+                    default:
+                        ConsoleColorUtil.WriteError("Invalid choice.");
+                        break;
+                }
+
+                if (choice != 2)
+                {
+                    ConsoleColorUtil.WriteWarning("\nPress any key to continue...");
+                    WaitForKeyPress();
+                }
+
+            } while (choice != 2);
+        }
+
+        private void ViewConsentRateByPurpose()
+        {
+            try
+            {
+                if (_reportService == null)
+                {
+                    ConsoleColorUtil.WriteError("Reporting service is not available.");
+                    return;
+                }
+
+                List<ConsentRateReport> reportRows =
+                    _reportService.GetConsentRateByPurpose();
+
+                if (reportRows.Count == 0)
+                {
+                    ConsoleColorUtil.WriteWarning("\nNo processing purposes found for the report.");
+                    return;
+                }
+
+                ConsoleColorUtil.WriteHeading("\nConsent Rate by Processing Purpose");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------------------------------------");
+                ConsoleColorUtil.WriteInfo(
+                    $"{"Purpose Name",-28} {"Total Consents",14} {"Active Consents",15} {"Consent Rate",12}");
+                ConsoleColorUtil.WriteSeparator("----------------------------------------------------------------------");
+
+                foreach (ConsentRateReport row in reportRows)
+                {
+                    ConsoleColorUtil.WriteInfo(
+                        $"{row.PurposeName,-28} {row.TotalConsents,14} {row.ActiveConsents,15} {row.ConsentRate,11:0.00}%");
+                }
+
+                ConsoleColorUtil.WriteSeparator("----------------------------------------------------------------------");
+                ConsoleColorUtil.WriteSuccess("Report generated successfully.");
+            }
+            catch (System.Exception ex)
+            {
+                DisplayError("Unable to generate consent rate report.", ex);
+            }
         }
 
         private static void DisplayError(string contextMessage, System.Exception ex)
         {
             if (!string.IsNullOrWhiteSpace(contextMessage))
             {
-                Console.WriteLine(contextMessage);
+                ConsoleColorUtil.WriteError(contextMessage);
             }
 
             if (ex is DataPrivacyException || ex is ArgumentException)
             {
-                Console.WriteLine(ex.Message);
+                ConsoleColorUtil.WriteError(ex.Message);
             }
             else if (ex is TypeInitializationException)
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteError(
                     "Database configuration error. Please check appsettings.json and connection settings.");
             }
             else
             {
-                Console.WriteLine(
+                ConsoleColorUtil.WriteError(
                     "A database or system error occurred. Please check that SQL Server is running and try again.");
             }
         }
 
-        private static void ClearScreen()
+        private void ClearScreen()
         {
-            if (!Console.IsOutputRedirected)
+            if (_isInteractive && !Console.IsOutputRedirected)
             {
                 try
                 {
@@ -2506,9 +2781,9 @@ private void GiveConsent()
             }
         }
 
-        private static void WaitForKeyPress()
+        private void WaitForKeyPress()
         {
-            if (!Console.IsInputRedirected)
+            if (_isInteractive && !Console.IsInputRedirected)
             {
                 try
                 {
