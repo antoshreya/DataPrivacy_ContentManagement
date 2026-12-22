@@ -424,8 +424,11 @@ Custom exceptions in `DataPrivacyConsentManagement/Exception/`:
 In `MainMenu.DisplayError()`, `DataPrivacyException` and `ArgumentException` display their clear validation messages, `TypeInitializationException` displays a configuration hint for `appsettings.json`, and unexpected database/system exceptions (such as `SqlException`) display a generic non-technical error message so SQL details, queries, and paths are never exposed to the user. Failed operations return cleanly to the menu without crashing.
 
 ---
+## JIRA BOARD 
+![Database Tables](screenshots/jira_1.png)
+![Database Tables](screenshots/jira_2.png)
 
-
+--
 
 ## Conclusion
 
